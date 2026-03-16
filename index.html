@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Presupuestos">
+<meta name="theme-color" content="#1a3a5c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Presupuestos Edil</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
+:root{
+  --azul:#1a3a5c;--azul-m:#2e6da4;--azul-c:#e8f0f8;
+  --acento:#e8a020;--gris:#f4f6f9;--texto:#1a1a2e;
+  --suave:#6b7280;--borde:#d1dce8;--r:14px;
+  --sombra:0 2px 12px rgba(26,58,92,0.09);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:#eef2f7;color:var(--texto);min-height:100vh;padding-bottom:80px;overscroll-behavior:none}
+
+/* ── LOGIN ── */
+#login-screen{position:fixed;inset:0;background:linear-gradient(160deg,var(--azul) 0%,#2a5298 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;padding:32px}
+.login-logo{width:72px;height:72px;background:var(--acento);border-radius:20px;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:36px;color:white;margin-bottom:20px;box-shadow:0 8px 24px rgba(232,160,32,0.45)}
+.login-title{color:white;font-size:22px;font-weight:700;margin-bottom:6px;text-align:center}
+.login-sub{color:rgba(255,255,255,0.6);font-size:13px;margin-bottom:36px;text-align:center}
+.login-box{background:white;border-radius:18px;padding:24px;width:100%;max-width:320px;box-shadow:0 16px 48px rgba(0,0,0,0.2)}
+.login-label{font-size:12px;font-weight:600;color:var(--suave);margin-bottom:6px;display:block}
+.login-input{width:100%;padding:14px 16px;border:1.5px solid var(--borde);border-radius:10px;font-size:18px;font-family:'DM Sans',sans-serif;color:var(--texto);background:var(--gris);letter-spacing:4px;text-align:center;-webkit-appearance:none}
+.login-input:focus{outline:none;border-color:var(--azul-m);background:white}
+.login-btn{margin-top:14px;width:100%;padding:15px;border-radius:12px;background:linear-gradient(135deg,var(--azul),#2a5298);color:white;font-size:16px;font-weight:700;font-family:'DM Sans',sans-serif;border:none;cursor:pointer}
+.login-error{color:#dc2626;font-size:12px;text-align:center;margin-top:10px;min-height:18px}
+#login-screen.hidden{display:none}
+
+/* ── HEADER ── */
+.header{background:linear-gradient(135deg,var(--azul) 0%,#2a5298 100%);color:white;padding:14px 18px 0;position:sticky;top:0;z-index:50}
+.header-top{display:flex;align-items:center;gap:12px;padding-bottom:14px}
+.logo{width:42px;height:42px;background:var(--acento);border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:20px;color:white;flex-shrink:0;box-shadow:0 4px 12px rgba(232,160,32,0.45)}
+.header-info h1{font-size:16px;font-weight:700}
+.header-info p{font-size:10.5px;opacity:.6;margin-top:1px}
+.tabs{display:flex;border-top:1px solid rgba(255,255,255,0.1);margin:0 -18px;padding:0 18px}
+.tab{flex:1;padding:10px 4px;text-align:center;font-size:10px;font-weight:700;color:rgba(255,255,255,0.45);cursor:pointer;border-bottom:2.5px solid transparent;text-transform:uppercase;letter-spacing:.5px;transition:all .2s}
+.tab.active{color:var(--acento);border-bottom-color:var(--acento)}
+
+/* ── CONTENT ── */
+.content{padding:14px}
+.panel{display:none}.panel.active{display:block}
+
+/* ── CARDS ── */
+.card{background:white;border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--sombra);border:1px solid rgba(209,220,232,0.4)}
+.card-title{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--azul-m);margin-bottom:13px;display:flex;align-items:center;gap:7px}
+.card-title::before{content:'';width:3px;height:12px;background:var(--acento);border-radius:2px;flex-shrink:0}
+
+/* ── FIELDS ── */
+.field{margin-bottom:10px}.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--suave);margin-bottom:5px}
+.field input{width:100%;padding:11px 13px;border:1.5px solid var(--borde);border-radius:10px;font-size:15px;font-family:'DM Sans',sans-serif;color:var(--texto);background:var(--gris);-webkit-appearance:none;transition:border-color .2s}
+.field input:focus{outline:none;border-color:var(--azul-m);background:white;box-shadow:0 0 0 3px rgba(46,109,164,0.1)}
+
+/* ── TRABAJOS ── */
+.trabajo{background:var(--gris);border-radius:12px;padding:13px;margin-bottom:11px;border:1.5px solid var(--borde)}
+.trabajo-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.trabajo-num{background:var(--azul);color:white;width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.trabajo-lbl{font-size:13px;font-weight:600;color:var(--azul);margin-left:9px}
+.btn-rm{background:#fee2e2;color:#dc2626;border:none;border-radius:8px;width:32px;height:32px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ── FILAS ── */
+.filas-head{display:grid;grid-template-columns:1fr 88px 32px;gap:5px;margin-bottom:5px}
+.filas-head span{font-size:10px;font-weight:600;color:var(--suave)}
+.fila{display:grid;grid-template-columns:1fr 88px 32px;gap:5px;margin-bottom:5px;align-items:center}
+.fila input{padding:8px 9px;border:1.5px solid var(--borde);border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--texto);background:white;-webkit-appearance:none;width:100%}
+.fila input:focus{outline:none;border-color:var(--azul-m)}
+.fila input.ipr{text-align:right}
+.btn-df{background:#fee2e2;color:#dc2626;border:none;border-radius:7px;width:32px;height:32px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.btn-af{background:white;color:var(--azul-m);border:1.5px dashed var(--borde);border-radius:8px;padding:7px;font-size:11px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;width:100%;margin-top:2px;margin-bottom:10px}
+
+/* ── TOTAL TRABAJO ── */
+.total-wrap{display:flex;align-items:center;gap:7px;padding-top:10px;border-top:1px solid var(--borde)}
+.total-wrap label{font-size:11px;font-weight:600;color:var(--suave);white-space:nowrap}
+.total-wrap input{flex:1;padding:9px 11px;border:1.5px solid var(--borde);border-radius:8px;font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;color:var(--azul);background:white;text-align:right;-webkit-appearance:none}
+.total-wrap input:focus{outline:none;border-color:var(--azul-m)}
+.iva-tag{font-size:11px;color:var(--suave);white-space:nowrap;font-weight:600}
+
+/* ── BOTONES ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;border:none;transition:all .18s}
+.btn:active{transform:scale(0.97)}
+.btn-sec{background:white;color:var(--azul);border:1.5px solid var(--borde)}
+.btn-at{background:var(--azul-c);color:var(--azul-m);border:1.5px dashed var(--azul-m);font-size:13px;padding:11px;border-radius:10px;width:100%;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;margin-bottom:4px}
+.btn-pdf{background:linear-gradient(135deg,#15803d 0%,#22c55e 100%);color:white;font-size:16px;padding:16px;box-shadow:0 4px 20px rgba(21,128,61,0.32)}
+.btn-nuevo{background:linear-gradient(135deg,var(--azul),#2a5298);color:white;font-size:14px;padding:12px;box-shadow:0 4px 14px rgba(26,58,92,0.25);margin-bottom:10px}
+
+/* ── PREVIEW ── */
+.prev-box{background:white;border-radius:var(--r);padding:18px;box-shadow:var(--sombra);border:1px solid var(--borde);margin-bottom:12px}
+.prev-head{text-align:center;border-bottom:2px solid var(--azul-m);padding-bottom:10px;margin-bottom:12px}
+.prev-head h2{font-family:'DM Serif Display',serif;font-size:17px;color:var(--azul)}
+.prev-head p{font-size:11px;color:var(--azul-m);margin-top:3px}
+.prev-datos{background:var(--gris);border-radius:8px;padding:9px 11px;font-size:11.5px;line-height:1.7;margin-bottom:12px;border:1px solid var(--borde)}
+.prev-trabajo{margin-bottom:13px}
+.prev-tit{background:var(--azul);color:white;padding:7px 11px;border-radius:7px 7px 0 0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.prev-table{width:100%;border-collapse:collapse;border:1px solid var(--borde);border-top:none}
+.prev-table td{padding:6px 10px;font-size:11.5px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+.prev-table tr:last-child td{border-bottom:none}
+.prev-table tr:nth-child(even) td{background:#f9fafb}
+.prev-table td.pc{text-align:right;font-weight:600;color:var(--azul);white-space:nowrap;width:80px}
+.prev-total{background:var(--azul-m);color:white;padding:8px 11px;border-radius:0 0 7px 7px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px}
+.prev-pie{font-size:10px;color:var(--suave);text-align:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--borde);line-height:1.5}
+
+/* ── HISTORIAL ── */
+.hist-item{background:white;border-radius:12px;padding:13px 15px;margin-bottom:10px;border:1px solid var(--borde);box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+.hist-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px}
+.hist-loc{font-weight:700;font-size:14px;color:var(--azul)}
+.hist-date{font-size:11px;color:var(--suave)}
+.hist-sub{font-size:11.5px;color:var(--suave);margin-bottom:10px;line-height:1.5}
+.hist-actions{display:flex;gap:8px}
+.hbtn{flex:1;padding:9px;border-radius:8px;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;border:none;text-align:center}
+.hbtn-pdf{background:#dcfce7;color:#15803d}
+.hbtn-del{background:#fee2e2;color:#dc2626}
+
+.empty{text-align:center;padding:44px 20px;color:var(--suave)}
+.empty .ico{font-size:48px;margin-bottom:14px}
+.empty p{font-size:14px;line-height:1.6}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--azul);color:white;padding:11px 22px;border-radius:50px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;z-index:300;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.2)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--borde);display:flex;padding:6px 0 env(safe-area-inset-bottom,6px);box-shadow:0 -4px 20px rgba(0,0,0,0.07);z-index:100}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;cursor:pointer;color:var(--suave);font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;transition:color .2s}
+.ni.active{color:var(--azul)}
+.ni-ico{font-size:20px;line-height:1}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="login-screen">
+  <div class="login-logo">E</div>
+  <h2 class="login-title">Presupuestos Edil</h2>
+  <p class="login-sub">Introduce tu clave para acceder</p>
+  <div class="login-box">
+    <label class="login-label">Clave de acceso</label>
+    <input class="login-input" type="password" id="login-input" placeholder="••••••••" maxlength="20"
+      onkeydown="if(event.key==='Enter')checkLogin()">
+    <button class="login-btn" onclick="checkLogin()">Entrar</button>
+    <p class="login-error" id="login-error"></p>
+  </div>
+</div>
+
+<!-- ═══════════ APP ═══════════ -->
+<div id="app" style="display:none">
+
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">E</div>
+      <div class="header-info">
+        <h1>Presupuestos Edil</h1>
+        <p>Edil Escalante · NIF X9955270L · C/ Guetaria, 47</p>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" id="tb-nuevo" onclick="goTab('nuevo')">✏️ Nuevo</div>
+      <div class="tab" id="tb-preview" onclick="goTab('preview');buildPreview()">👁 Preview</div>
+      <div class="tab" id="tb-hist" onclick="goTab('hist')">📋 Historial</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── NUEVO ── -->
+    <div id="tab-nuevo" class="panel active">
+      <div class="card">
+        <div class="card-title">Datos del trabajo</div>
+        <div class="field">
+          <label>Dirección del trabajo</label>
+          <input type="text" id="ubicacion" placeholder="Ej: Calle Mayor, 10 — Madrid" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Fecha</label>
+          <input type="date" id="fecha">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Títulos de trabajo</div>
+        <div id="trabajos-wrap"></div>
+        <button class="btn-at" onclick="addTrabajo()">＋ Añadir título de trabajo</button>
+      </div>
+
+      <div class="card">
+        <button class="btn btn-sec" style="margin-bottom:10px" onclick="goTab('preview');buildPreview()">👁 Ver vista previa</button>
+        <button class="btn btn-pdf" onclick="genPDF()">⬇️ Generar y Descargar PDF</button>
+      </div>
+    </div>
+
+    <!-- ── PREVIEW ── -->
+    <div id="tab-preview" class="panel">
+      <div id="preview-wrap">
+        <div class="empty"><div class="ico">📄</div><p>Completa el formulario<br>y pulsa <strong>Ver vista previa</strong></p></div>
+      </div>
+      <div id="prev-pdf-btn" style="display:none">
+        <button class="btn btn-pdf" onclick="genPDF()">⬇️ Descargar PDF</button>
+      </div>
+    </div>
+
+    <!-- ── HISTORIAL ── -->
+    <div id="tab-hist" class="panel">
+      <div id="hist-wrap"></div>
+    </div>
+
+  </div>
+
+  <div class="bnav">
+    <div class="ni active" id="ni-nuevo" onclick="goTab('nuevo')"><span class="ni-ico">✏️</span>Nuevo</div>
+    <div class="ni" id="ni-preview" onclick="goTab('preview');buildPreview()"><span class="ni-ico">👁</span>Preview</div>
+    <div class="ni" id="ni-hist" onclick="goTab('hist')"><span class="ni-ico">📋</span>Historial</div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- jsPDF offline embeddable via CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// ─── SERVICE WORKER ───
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// ─── CONFIG ───
+const CLAVE = '123456789';
+const PRO = {nombre:'Edil Escalante', nif:'X9955270L', dir:'C/ Guetaria, 47'};
+
+let trabajos = [];
+let historial = [];
+try{ historial = JSON.parse(localStorage.getItem('edil_hist_v1')||'[]'); }catch(e){}
+
+// ─── LOGIN ───
+(function(){
+  if(localStorage.getItem('edil_auth')==='ok'){
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app').style.display='block';
+    init();
+  }
+})();
+
+function checkLogin(){
+  const v = document.getElementById('login-input').value;
+  if(v === CLAVE){
+    localStorage.setItem('edil_auth','ok');
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app').style.display='block';
+    init();
+  } else {
+    document.getElementById('login-error').textContent='Clave incorrecta, inténtalo de nuevo';
+    document.getElementById('login-input').value='';
+    document.getElementById('login-input').focus();
+  }
+}
+
+function init(){
+  document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+  addTrabajo();
+}
+
+// ─── TABS ───
+function goTab(t){
+  ['nuevo','preview','hist'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.remove('active');
+    document.getElementById('tb-'+x)?.classList.remove('active');
+    document.getElementById('ni-'+x)?.classList.remove('active');
+  });
+  document.getElementById('tab-'+t).classList.add('active');
+  document.getElementById('tb-'+t)?.classList.add('active');
+  document.getElementById('ni-'+t)?.classList.add('active');
+  if(t==='hist') renderHist();
+}
+
+// ─── TRABAJOS ───
+function addTrabajo(){
+  trabajos.push({id:'t'+Date.now()+Math.random(), titulo:'', filas:[{desc:'',precio:''}], total:''});
+  renderTrabajos();
+}
+function delTrabajo(id){
+  if(trabajos.length<=1){toast('Debe haber al menos un trabajo');return;}
+  trabajos=trabajos.filter(t=>t.id!==id);
+  renderTrabajos();
+}
+function addFila(id){
+  const t=trabajos.find(x=>x.id===id);
+  if(t){t.filas.push({desc:'',precio:''});renderTrabajos();}
+}
+function delFila(id,i){
+  const t=trabajos.find(x=>x.id===id);
+  if(!t)return;
+  if(t.filas.length<=1){toast('Debe haber al menos una línea');return;}
+  t.filas.splice(i,1);renderTrabajos();
+}
+function setT(id,f,v){const t=trabajos.find(x=>x.id===id);if(t)t[f]=v;}
+function setF(id,i,f,v){const t=trabajos.find(x=>x.id===id);if(t&&t.filas[i])t.filas[i][f]=v;}
+
+function renderTrabajos(){
+  const c=document.getElementById('trabajos-wrap');
+  c.innerHTML='';
+  trabajos.forEach((t,i)=>{
+    const d=document.createElement('div');
+    d.className='trabajo';
+    let fh=`<div class="filas-head"><span>Descripción del trabajo</span><span style="text-align:right">Precio (€)</span><span></span></div>`;
+    t.filas.forEach((f,fi)=>{
+      fh+=`<div class="fila">
+        <input type="text" value="${esc(f.desc)}" placeholder="Ej: Pintado techo cocina"
+          oninput="setF('${t.id}',${fi},'desc',this.value)">
+        <input type="text" inputmode="decimal" class="ipr" value="${esc(f.precio)}" placeholder="200"
+          oninput="setF('${t.id}',${fi},'precio',this.value)">
+        <button class="btn-df" onclick="delFila('${t.id}',${fi})">×</button>
+      </div>`;
+    });
+    d.innerHTML=`
+      <div class="trabajo-header">
+        <div style="display:flex;align-items:center">
+          <div class="trabajo-num">${i+1}</div>
+          <span class="trabajo-lbl">Título de trabajo ${i+1}</span>
+        </div>
+        ${trabajos.length>1?`<button class="btn-rm" onclick="delTrabajo('${t.id}')">×</button>`:''}
+      </div>
+      <div class="field">
+        <label>Título</label>
+        <input type="text" value="${esc(t.titulo)}" placeholder="Ej: Techo y Paredes / Esmaltado"
+          oninput="setT('${t.id}','titulo',this.value)">
+      </div>
+      <div style="margin-top:10px">${fh}</div>
+      <button class="btn-af" onclick="addFila('${t.id}')">＋ Añadir línea</button>
+      <div class="total-wrap">
+        <label>Total</label>
+        <input type="text" inputmode="decimal" value="${esc(t.total)}" placeholder="4.500"
+          oninput="setT('${t.id}','total',this.value)">
+        <span class="iva-tag">€ + IVA</span>
+      </div>`;
+    c.appendChild(d);
+  });
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+
+function fmtEur(n){
+  const x=parseFloat(String(n).replace(',','.'));
+  if(isNaN(x))return null;
+  return x.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fechaLarga(s){
+  const m=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const[y,mo,d]=s.split('-');
+  return `${parseInt(d)} de ${m[parseInt(mo)-1]} de ${y}`;
+}
+
+// ─── PREVIEW ───
+function buildPreview(){
+  const ub=document.getElementById('ubicacion').value||'—';
+  const fv=document.getElementById('fecha').value;
+  const fe=fv?fechaLarga(fv):'—';
+  let h=`<div class="prev-box">
+    <div class="prev-head"><h2>PRESUPUESTO PROFORMA</h2><p>${fe}</p></div>
+    <div class="prev-datos">
+      <strong>Profesional:</strong> ${PRO.nombre}<br>
+      <strong>NIF/NIE:</strong> ${PRO.nif} &nbsp;·&nbsp; <strong>Dirección:</strong> ${PRO.dir}<br>
+      <strong>Ubicación del trabajo:</strong> ${ub}
+    </div>`;
+  trabajos.forEach((t,i)=>{
+    const tit=t.titulo||`Trabajo ${i+1}`;
+    const filas=t.filas.filter(f=>f.desc.trim());
+    const tot=fmtEur(t.total);
+    h+=`<div class="prev-trabajo">
+      <div class="prev-tit">${i+1}. ${tit.toUpperCase()}</div>
+      <table class="prev-table">`;
+    if(filas.length){
+      filas.forEach(f=>{
+        const pr=fmtEur(f.precio);
+        h+=`<tr><td>${f.desc}</td><td class="pc">${pr?pr+' €':''}</td></tr>`;
+      });
+    } else {
+      h+=`<tr><td colspan="2" style="color:#9ca3af;font-style:italic">Sin descripción</td></tr>`;
+    }
+    h+=`</table>
+      <div class="prev-total"><span>TOTAL ${tit.toUpperCase()}</span><span>${tot?tot+' € + IVA':'— € + IVA'}</span></div>
+    </div>`;
+  });
+  h+=`<div class="prev-pie">Validez del presupuesto: 30 días desde la fecha de emisión.<br>Precios sujetos a variación en caso de modificación del alcance de los trabajos.</div></div>`;
+  document.getElementById('preview-wrap').innerHTML=h;
+  document.getElementById('prev-pdf-btn').style.display='block';
+}
+
+// ─── PDF (CARTA) ───
+function genPDF(){
+  const ub=document.getElementById('ubicacion').value.trim();
+  const fv=document.getElementById('fecha').value;
+  if(!ub){toast('⚠️ Añade la dirección del trabajo');goTab('nuevo');return;}
+  if(trabajos.some(t=>!t.titulo.trim())){toast('⚠️ Todos los trabajos necesitan título');goTab('nuevo');return;}
+
+  const fe=fv?fechaLarga(fv):'—';
+  const {jsPDF}=window.jspdf;
+  // CARTA: 215.9 x 279.4 mm
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'letter'});
+  const W=215.9, mg=18, cw=W-mg*2;
+  let y=0;
+
+  const C={azul:[26,58,92],azulM:[46,109,164],grisC:[242,246,251],blanco:[255,255,255],grisL:[209,220,232],grisT:[107,114,128],acento:[232,160,32]};
+
+  function chk(n){if(y+n>262){doc.addPage();y=18;}}
+
+  // ── CABECERA ──
+  doc.setFillColor(...C.azul);
+  doc.rect(0,0,W,38,'F');
+  // badge dorado
+  doc.setFillColor(...C.acento);
+  doc.roundedRect(mg,8,22,22,3,3,'F');
+  doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold');doc.setFontSize(14);
+  doc.text('E',mg+11,22,{align:'center'});
+  // textos cabecera
+  doc.setFontSize(16);
+  doc.text('PRESUPUESTO PROFORMA',mg+28,17);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);
+  doc.text(fe,mg+28,24);
+  doc.setFontSize(8);doc.setTextColor(180,200,220);
+  doc.text(`${PRO.nombre}  ·  NIF ${PRO.nif}  ·  ${PRO.dir}`,mg+28,31);
+  y=44;
+
+  // ── DATOS ──
+  doc.setFillColor(...C.grisC);
+  doc.roundedRect(mg,y,cw,24,3,3,'F');
+  doc.setDrawColor(...C.grisL);doc.setLineWidth(0.3);
+  doc.roundedRect(mg,y,cw,24,3,3,'S');
+  const dl=(lbl,val,x,yy)=>{
+    doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...C.azul);
+    doc.text(lbl+':',x,yy);
+    doc.setFont('helvetica','normal');doc.setTextColor(40,40,40);
+    doc.text(val,x+doc.getTextWidth(lbl+': ')+1,yy);
+  };
+  dl('Profesional',PRO.nombre,mg+4,y+8);
+  dl('NIF/NIE',PRO.nif,mg+4,y+15);
+  dl('Dirección',PRO.dir,mg+44,y+15);
+  dl('Ubicación del trabajo',ub,mg+4,y+22);
+  y+=30;
+
+  // ── TRABAJOS ──
+  trabajos.forEach((t,i)=>{
+    const tit=(t.titulo||`Trabajo ${i+1}`).toUpperCase();
+    const filas=t.filas.filter(f=>f.desc.trim());
+    const tot=fmtEur(t.total);
+
+    // calcular lineas necesarias
+    let allLines=[];
+    filas.forEach(f=>{
+      const ls=doc.splitTextToSize(`•  ${f.desc}`,cw-24);
+      allLines.push({lines:ls,precio:f.precio});
+    });
+    const needed=9+(allLines.reduce((a,x)=>a+x.lines.length,0)*6.5)+12;
+    chk(needed);
+
+    // header trabajo
+    doc.setFillColor(...C.azul);
+    doc.roundedRect(mg,y,cw,10,2,2,'F');
+    doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(9.5);
+    doc.text(`${i+1}. ${tit}`,mg+5,y+7);
+    y+=10;
+
+    // filas
+    allLines.forEach((item,li)=>{
+      const rowH=item.lines.length*6.5;
+      chk(rowH);
+      doc.setFillColor(...(li%2===0?C.blanco:C.grisC));
+      doc.rect(mg,y,cw,rowH,'F');
+      doc.setDrawColor(...C.grisL);doc.setLineWidth(0.2);
+      doc.rect(mg,y,cw,rowH,'S');
+      doc.setTextColor(40,40,40);doc.setFont('helvetica','normal');doc.setFontSize(8.5);
+      item.lines.forEach((ln,li2)=>{
+        doc.text(ln,mg+7,y+5+li2*6.5);
+      });
+      if(item.precio){
+        const pr=fmtEur(item.precio);
+        if(pr){
+          doc.setFont('helvetica','bold');doc.setTextColor(...C.azul);
+          doc.text(pr+' €',mg+cw-3,y+5,{align:'right'});
+        }
+      }
+      y+=rowH;
+    });
+
+    if(filas.length===0){
+      doc.setFillColor(...C.blanco);
+      doc.rect(mg,y,cw,8,'F');
+      doc.setDrawColor(...C.grisL);doc.rect(mg,y,cw,8,'S');
+      doc.setTextColor(150,150,150);doc.setFont('helvetica','italic');doc.setFontSize(8);
+      doc.text('Sin descripción',mg+7,y+5.5);
+      y+=8;
+    }
+
+    // total trabajo
+    chk(11);
+    doc.setFillColor(...C.azulM);
+    doc.roundedRect(mg,y,cw,11,0,0,'F');
+    doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(10);
+    doc.text(`TOTAL ${tit}`,mg+5,y+7.8);
+    doc.text((tot?tot+' € + IVA':'— € + IVA'),mg+cw-3,y+7.8,{align:'right'});
+    y+=17;
+  });
+
+  // ── PIE ──
+  chk(14);
+  doc.setDrawColor(...C.grisL);doc.setLineWidth(0.4);
+  doc.line(mg,y,mg+cw,y);y+=5;
+  doc.setTextColor(...C.grisT);doc.setFont('helvetica','normal');doc.setFontSize(7.5);
+  const pie='Validez del presupuesto: 30 días desde la fecha de emisión. Precios sujetos a variación en caso de modificación del alcance de los trabajos.';
+  doc.splitTextToSize(pie,cw).forEach(l=>{doc.text(l,W/2,y,{align:'center'});y+=4;});
+
+  // guardar historial
+  const entrada={id:Date.now(),fecha:fe,ubicacion:ub,trabajos:trabajos.map(t=>({titulo:t.titulo,total:t.total,filas:[...t.filas]}))};
+  historial.unshift(entrada);
+  if(historial.length>50)historial=historial.slice(0,50);
+  localStorage.setItem('edil_hist_v1',JSON.stringify(historial));
+
+  const fn=`Presupuesto_${ub.replace(/[^a-zA-Z0-9]/g,'_').substring(0,25)}_${fv||'hoy'}.pdf`;
+  doc.save(fn);
+  toast('✅ PDF descargado correctamente');
+}
+
+// ─── HISTORIAL ───
+function renderHist(){
+  const c=document.getElementById('hist-wrap');
+  if(!historial.length){
+    c.innerHTML=`<div class="empty"><div class="ico">📋</div><p>Aún no hay presupuestos.<br>Genera tu primer PDF para verlo aquí.</p></div>`;
+    return;
+  }
+  c.innerHTML=`<button class="btn btn-nuevo" onclick="nuevoPresupuesto()">✏️ Nuevo presupuesto</button>`+
+  historial.map(h=>`
+    <div class="hist-item">
+      <div class="hist-top">
+        <span class="hist-loc">📍 ${h.ubicacion}</span>
+        <span class="hist-date">${h.fecha}</span>
+      </div>
+      <div class="hist-sub">${h.trabajos.map(t=>`${t.titulo||'Sin título'}: ${fmtEur(t.total)?fmtEur(t.total)+' €':'—'}`).join(' · ')}</div>
+      <div class="hist-actions">
+        <button class="hbtn hbtn-pdf" onclick="regenPDF(${h.id})">⬇️ Descargar PDF</button>
+        <button class="hbtn hbtn-del" onclick="delHist(${h.id})">🗑️ Borrar</button>
+      </div>
+    </div>`).join('');
+}
+
+function nuevoPresupuesto(){
+  trabajos=[];
+  document.getElementById('ubicacion').value='';
+  document.getElementById('fecha').value=new Date().toISOString().split('T')[0];
+  addTrabajo();
+  goTab('nuevo');
+  window.scrollTo(0,0);
+}
+
+function delHist(id){
+  historial=historial.filter(h=>h.id!==id);
+  localStorage.setItem('edil_hist_v1',JSON.stringify(historial));
+  renderHist();toast('🗑️ Eliminado');
+}
+
+function regenPDF(id){
+  const h=historial.find(x=>x.id===id);
+  if(!h)return;
+  trabajos=h.trabajos.map((t,i)=>({id:'t'+i+Math.random(),titulo:t.titulo,filas:t.filas,total:t.total}));
+  document.getElementById('ubicacion').value=h.ubicacion;
+  renderTrabajos();
+  genPDF();
+}
+
+// ─── TOAST ───
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>
