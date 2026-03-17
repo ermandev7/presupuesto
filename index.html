@@ -75,7 +75,7 @@ body{font-family:'DM Sans',sans-serif;background:#eef2f7;color:var(--texto);min-
 .fila input:focus{outline:none;border-color:var(--azul-m)}
 .fila input.ipr{text-align:right}
 .btn-df{background:#fee2e2;color:#dc2626;border:none;border-radius:7px;width:32px;height:32px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.btn-af{background:white;color:var(--azul-m);border:1.5px dashed var(--borde);border-radius:8px;padding:7px;font-size:11px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;width:100%;margin-top:2px;margin-bottom:10px}
+.btn-af{background:#fff8e8;color:#b87a00;border:1.5px dashed var(--acento);border-radius:8px;padding:7px;font-size:11px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;width:100%;margin-top:2px;margin-bottom:10px}
 
 /* ── TOTAL TRABAJO ── */
 .total-wrap{display:flex;align-items:center;gap:7px;padding-top:10px;border-top:1px solid var(--borde)}
@@ -192,7 +192,7 @@ body{font-family:'DM Sans',sans-serif;background:#eef2f7;color:var(--texto);min-
       </div>
 
       <div class="card">
-        <button class="btn btn-primary" onclick="goTab('preview');buildPreview()">Continuar →</button>
+        <button class="btn btn-primary" onclick="validarYContinuar()">Continuar →</button>
       </div>
     </div>
 
@@ -263,6 +263,51 @@ function checkLogin(){
 function init(){
   document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
   addTrabajo();
+}
+
+// ─── VALIDACIÓN ───
+function validarYContinuar(){
+  const ub = document.getElementById('ubicacion').value.trim();
+  const fe = document.getElementById('fecha').value.trim();
+  if(!ub){
+    toast('⚠️ Añade la dirección del trabajo');
+    document.getElementById('ubicacion').focus();
+    return;
+  }
+  if(!fe){
+    toast('⚠️ Selecciona la fecha');
+    document.getElementById('fecha').focus();
+    return;
+  }
+  if(trabajos.length===0){
+    toast('⚠️ Añade al menos un trabajo');
+    return;
+  }
+  for(let i=0;i<trabajos.length;i++){
+    const t=trabajos[i];
+    const trabajoEl=document.querySelectorAll('.trabajo')[i];
+    if(!t.titulo.trim()){
+      toast(`⚠️ El trabajo ${i+1} necesita un título`);
+      const input=trabajoEl?.querySelector('input[type="text"]');
+      if(input){input.scrollIntoView({behavior:'smooth',block:'center'});input.focus();}
+      return;
+    }
+    const filasValidas=t.filas.filter(f=>f.desc.trim());
+    if(filasValidas.length===0){
+      toast(`⚠️ "${t.titulo}" necesita al menos una línea de descripción`);
+      const filaInput=trabajoEl?.querySelector('.fila input');
+      if(filaInput){filaInput.scrollIntoView({behavior:'smooth',block:'center'});filaInput.focus();}
+      return;
+    }
+    if(!t.total.trim()){
+      toast(`⚠️ "${t.titulo}" necesita un total`);
+      const totalInput=trabajoEl?.querySelector('.total-wrap input');
+      if(totalInput){totalInput.scrollIntoView({behavior:'smooth',block:'center'});totalInput.focus();}
+      return;
+    }
+  }
+  goTab('preview');
+  buildPreview();
 }
 
 // ─── TABS ───
