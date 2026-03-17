@@ -88,6 +88,7 @@ body{font-family:'DM Sans',sans-serif;background:#eef2f7;color:var(--texto);min-
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;border:none;transition:all .18s}
 .btn:active{transform:scale(0.97)}
 .btn-sec{background:white;color:var(--azul);border:1.5px solid var(--borde)}
+.btn-primary{background:linear-gradient(135deg,var(--azul),#2a5298);color:white;font-size:16px;padding:16px;box-shadow:0 4px 16px rgba(26,58,92,0.28)}
 .btn-at{background:var(--azul-c);color:var(--azul-m);border:1.5px dashed var(--azul-m);font-size:13px;padding:11px;border-radius:10px;width:100%;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;margin-bottom:4px}
 .btn-pdf{background:linear-gradient(135deg,#15803d 0%,#22c55e 100%);color:white;font-size:16px;padding:16px;box-shadow:0 4px 20px rgba(21,128,61,0.32)}
 .btn-nuevo{background:linear-gradient(135deg,var(--azul),#2a5298);color:white;font-size:14px;padding:12px;box-shadow:0 4px 14px rgba(26,58,92,0.25);margin-bottom:10px}
@@ -138,7 +139,7 @@ body{font-family:'DM Sans',sans-serif;background:#eef2f7;color:var(--texto);min-
 
 <!-- ═══════════ LOGIN ═══════════ -->
 <div id="login-screen">
-  <div class="login-logo">E</div>
+  <div class="login-logo">📋</div>
   <h2 class="login-title">Presupuestos Edil</h2>
   <p class="login-sub">Introduce tu clave para acceder</p>
   <div class="login-box">
@@ -155,7 +156,7 @@ body{font-family:'DM Sans',sans-serif;background:#eef2f7;color:var(--texto);min-
 
   <div class="header">
     <div class="header-top">
-      <div class="logo">E</div>
+      <div class="logo">📋</div>
       <div class="header-info">
         <h1>Presupuestos Edil</h1>
         <p>Edil Escalante · NIF X9955270L · C/ Guetaria, 47</p>
@@ -176,7 +177,7 @@ body{font-family:'DM Sans',sans-serif;background:#eef2f7;color:var(--texto);min-
         <div class="card-title">Datos del trabajo</div>
         <div class="field">
           <label>Dirección del trabajo</label>
-          <input type="text" id="ubicacion" placeholder="Ej: Calle Mayor, 10 — Madrid" autocomplete="off">
+          <input type="text" id="ubicacion" placeholder="Dirección completa del trabajo" autocomplete="off">
         </div>
         <div class="field">
           <label>Fecha</label>
@@ -191,8 +192,7 @@ body{font-family:'DM Sans',sans-serif;background:#eef2f7;color:var(--texto);min-
       </div>
 
       <div class="card">
-        <button class="btn btn-sec" style="margin-bottom:10px" onclick="goTab('preview');buildPreview()">👁 Ver vista previa</button>
-        <button class="btn btn-pdf" onclick="genPDF()">⬇️ Generar y Descargar PDF</button>
+        <button class="btn btn-primary" onclick="goTab('preview');buildPreview()">Continuar →</button>
       </div>
     </div>
 
@@ -202,7 +202,7 @@ body{font-family:'DM Sans',sans-serif;background:#eef2f7;color:var(--texto);min-
         <div class="empty"><div class="ico">📄</div><p>Completa el formulario<br>y pulsa <strong>Ver vista previa</strong></p></div>
       </div>
       <div id="prev-pdf-btn" style="display:none">
-        <button class="btn btn-pdf" onclick="genPDF()">⬇️ Descargar PDF</button>
+        <button class="btn btn-pdf" onclick="genPDF()">⬇️ Descargar proforma en PDF</button>
       </div>
     </div>
 
@@ -310,9 +310,9 @@ function renderTrabajos(){
     let fh=`<div class="filas-head"><span>Descripción del trabajo</span><span style="text-align:right">Precio (€)</span><span></span></div>`;
     t.filas.forEach((f,fi)=>{
       fh+=`<div class="fila">
-        <input type="text" value="${esc(f.desc)}" placeholder="Ej: Pintado techo cocina"
+        <input type="text" value="${esc(f.desc)}" placeholder="Descripción del trabajo"
           oninput="setF('${t.id}',${fi},'desc',this.value)">
-        <input type="text" inputmode="decimal" class="ipr" value="${esc(f.precio)}" placeholder="200"
+        <input type="text" inputmode="decimal" class="ipr" value="${esc(f.precio)}" placeholder="0,00"
           oninput="setF('${t.id}',${fi},'precio',this.value)">
         <button class="btn-df" onclick="delFila('${t.id}',${fi})">×</button>
       </div>`;
@@ -327,14 +327,14 @@ function renderTrabajos(){
       </div>
       <div class="field">
         <label>Título</label>
-        <input type="text" value="${esc(t.titulo)}" placeholder="Ej: Techo y Paredes / Esmaltado"
+        <input type="text" value="${esc(t.titulo)}" placeholder="Título del trabajo"
           oninput="setT('${t.id}','titulo',this.value)">
       </div>
       <div style="margin-top:10px">${fh}</div>
       <button class="btn-af" onclick="addFila('${t.id}')">＋ Añadir línea</button>
       <div class="total-wrap">
         <label>Total</label>
-        <input type="text" inputmode="decimal" value="${esc(t.total)}" placeholder="4.500"
+        <input type="text" inputmode="decimal" value="${esc(t.total)}" placeholder="0,00"
           oninput="setT('${t.id}','total',this.value)">
         <span class="iva-tag">€ + IVA</span>
       </div>`;
