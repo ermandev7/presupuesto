@@ -438,56 +438,76 @@ function buildPreview(){
 
 // ─── PDF (CARTA) ───
 function genPDF(){
+  try{
   const ub=document.getElementById('ubicacion').value.trim();
   const fv=document.getElementById('fecha').value;
   if(!ub){toast('⚠️ Añade la dirección del trabajo');goTab('nuevo');return;}
   if(trabajos.some(t=>!t.titulo.trim())){toast('⚠️ Todos los trabajos necesitan título');goTab('nuevo');return;}
 
-  const fe=fv?fechaLarga(fv):'—';
+  const fe=fv?fechaLarga(fv):'s/f';
   const {jsPDF}=window.jspdf;
-  // CARTA: 215.9 x 279.4 mm
   const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'letter'});
-  const W=215.9, mg=18, cw=W-mg*2;
-  let y=0;
+  const W=215.9, mg=20, cw=W-mg*2;
+  let y=20;
 
-  const C={azul:[26,58,92],azulM:[46,109,164],grisC:[242,246,251],blanco:[255,255,255],grisL:[209,220,232],grisT:[107,114,128],acento:[232,160,32]};
+  const azul=[26,58,92];
+  const azulM=[46,109,164];
+  const grisC=[242,246,251];
+  const grisL=[209,220,232];
+  const grisT=[107,114,128];
+  const blanco=[255,255,255];
 
-  function chk(n){if(y+n>262){doc.addPage();y=18;}}
+  const san=(s)=>String(s||'').replace(/[—–]/g,'-').replace(/[·•]/g,'*').replace(/[áàä]/g,'a').replace(/[éèë]/g,'e').replace(/[íìï]/g,'i').replace(/[óòö]/g,'o').replace(/[úùü]/g,'u').replace(/[ñ]/g,'n').replace(/[Á]/g,'A').replace(/[É]/g,'E').replace(/[Í]/g,'I').replace(/[Ó]/g,'O').replace(/[Ú]/g,'U').replace(/[Ñ]/g,'N').replace(/[^\x00-\xFF]/g,'?');
 
-  // ── CABECERA ──
-  doc.setFillColor(...C.azul);
-  doc.rect(0,0,W,38,'F');
-  // badge dorado
-  doc.setFillColor(...C.acento);
-  doc.roundedRect(mg,8,22,22,3,3,'F');
-  doc.setTextColor(255,255,255);
-  doc.setFont('helvetica','bold');doc.setFontSize(14);
-  doc.text('E',mg+11,22,{align:'center'});
-  // textos cabecera
-  doc.setFontSize(16);
-  doc.text('PRESUPUESTO PROFORMA',mg+28,17);
-  doc.setFont('helvetica','normal');doc.setFontSize(9);
-  doc.text(fe,mg+28,24);
-  doc.setFontSize(8);doc.setTextColor(180,200,220);
-  doc.text(`${PRO.nombre}  ·  NIF ${PRO.nif}  ·  ${PRO.dir}`,mg+28,31);
-  y=44;
+  function chk(n){if(y+n>262){doc.addPage();y=20;}}
+
+  // ── TÍTULO ──
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(18);
+  doc.setTextColor(...azul);
+  doc.text('PRESUPUESTO PROFORMA', W/2, y, {align:'center'});
+  y+=7;
+
+  // FECHA
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(10);
+  doc.setTextColor(...azulM);
+  doc.text(san(fe), W/2, y, {align:'center'});
+  y+=6;
+
+  // ── LÍNEA SEPARADORA ──
+  doc.setDrawColor(...azulM);
+  doc.setLineWidth(0.6);
+  doc.line(mg, y, mg+cw, y);
+  y+=7;
 
   // ── DATOS ──
-  doc.setFillColor(...C.grisC);
-  doc.roundedRect(mg,y,cw,24,3,3,'F');
-  doc.setDrawColor(...C.grisL);doc.setLineWidth(0.3);
-  doc.roundedRect(mg,y,cw,24,3,3,'S');
-  const dl=(lbl,val,x,yy)=>{
-    doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...C.azul);
-    doc.text(lbl+':',x,yy);
-    doc.setFont('helvetica','normal');doc.setTextColor(40,40,40);
-    doc.text(val,x+doc.getTextWidth(lbl+': ')+1,yy);
+  doc.setFillColor(...grisC);
+  doc.setDrawColor(...grisL);
+  doc.setLineWidth(0.3);
+  doc.rect(mg, y, cw, 26, 'FD');
+
+  doc.setFontSize(9);
+  const row=(lbl,val,x,yy)=>{
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(...azul);
+    const lblTxt=san(lbl)+': ';
+    doc.text(lblTxt, x, yy);
+    const lblW=doc.getTextWidth(lblTxt);
+    doc.setFont('helvetica','normal');
+    doc.setTextColor(40,40,40);
+    doc.text(san(val), x+lblW, yy);
   };
-  dl('Profesional',PRO.nombre,mg+4,y+8);
-  dl('NIF/NIE',PRO.nif,mg+4,y+15);
-  dl('Dirección',PRO.dir,mg+44,y+15);
-  dl('Ubicación del trabajo',ub,mg+4,y+22);
-  y+=30;
+  row('Profesional', PRO.nombre, mg+4, y+8);
+  row('NIF/NIE', PRO.nif, mg+4, y+16);
+  doc.setFont('helvetica','bold');
+  doc.setTextColor(...azul);
+  const nifStr='NIF/NIE: '+san(PRO.nif)+'   ';
+  doc.setFontSize(9);
+  const nifW=doc.getTextWidth(nifStr);
+  row('Direccion', PRO.dir, mg+4+nifW, y+16);
+  row('Ubicacion del trabajo', ub, mg+4, y+24);
+  y+=32;
 
   // ── TRABAJOS ──
   trabajos.forEach((t,i)=>{
@@ -495,70 +515,71 @@ function genPDF(){
     const filas=t.filas.filter(f=>f.desc.trim());
     const tot=fmtEur(t.total);
 
-    // calcular lineas necesarias
     let allLines=[];
     filas.forEach(f=>{
-      const ls=doc.splitTextToSize(`•  ${f.desc}`,cw-24);
-      allLines.push({lines:ls,precio:f.precio});
+      const ls=doc.splitTextToSize(f.desc, cw-30);
+      allLines.push({lines:ls, precio:f.precio});
     });
-    const needed=9+(allLines.reduce((a,x)=>a+x.lines.length,0)*6.5)+12;
+    const needed=10+(allLines.reduce((a,x)=>a+x.lines.length,0)*7)+12;
     chk(needed);
 
-    // header trabajo
-    doc.setFillColor(...C.azul);
-    doc.roundedRect(mg,y,cw,10,2,2,'F');
-    doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(9.5);
-    doc.text(`${i+1}. ${tit}`,mg+5,y+7);
+    // cabecera trabajo
+    doc.setFillColor(...azul);
+    doc.rect(mg, y, cw, 10, 'F');
+    doc.setTextColor(255,255,255);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(10);
+    doc.text(`${i+1}. ${san(tit)}`, mg+5, y+7);
     y+=10;
 
-    // filas
-    allLines.forEach((item,li)=>{
-      const rowH=item.lines.length*6.5;
-      chk(rowH);
-      doc.setFillColor(...(li%2===0?C.blanco:C.grisC));
-      doc.rect(mg,y,cw,rowH,'F');
-      doc.setDrawColor(...C.grisL);doc.setLineWidth(0.2);
-      doc.rect(mg,y,cw,rowH,'S');
-      doc.setTextColor(40,40,40);doc.setFont('helvetica','normal');doc.setFontSize(8.5);
-      item.lines.forEach((ln,li2)=>{
-        doc.text(ln,mg+7,y+5+li2*6.5);
-      });
-      if(item.precio){
-        const pr=fmtEur(item.precio);
-        if(pr){
-          doc.setFont('helvetica','bold');doc.setTextColor(...C.azul);
-          doc.text(pr+' €',mg+cw-3,y+5,{align:'right'});
+    // filas descripción
+    if(allLines.length>0){
+      allLines.forEach((item,li)=>{
+        const rowH=item.lines.length*7+2;
+        chk(rowH);
+        doc.setFillColor(...(li%2===0?blanco:grisC));
+        doc.rect(mg, y, cw, rowH, 'F');
+        doc.setDrawColor(...grisL);doc.setLineWidth(0.2);
+        doc.rect(mg, y, cw, rowH, 'S');
+        doc.setTextColor(40,40,40);
+        doc.setFont('helvetica','normal');
+        doc.setFontSize(9);
+        item.lines.forEach((ln,li2)=>{
+          doc.text('- '+san(ln), mg+4, y+6+li2*7);
+        });
+        if(item.precio){
+          const pr=fmtEur(item.precio);
+          if(pr){
+            doc.setFont('helvetica','bold');
+            doc.setTextColor(...azul);
+            doc.text(pr+' EUR', mg+cw-3, y+6, {align:'right'});
+          }
         }
-      }
-      y+=rowH;
-    });
-
-    if(filas.length===0){
-      doc.setFillColor(...C.blanco);
-      doc.rect(mg,y,cw,8,'F');
-      doc.setDrawColor(...C.grisL);doc.rect(mg,y,cw,8,'S');
-      doc.setTextColor(150,150,150);doc.setFont('helvetica','italic');doc.setFontSize(8);
-      doc.text('Sin descripción',mg+7,y+5.5);
-      y+=8;
+        y+=rowH;
+      });
     }
 
-    // total trabajo
-    chk(11);
-    doc.setFillColor(...C.azulM);
-    doc.roundedRect(mg,y,cw,11,0,0,'F');
-    doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(10);
-    doc.text(`TOTAL ${tit}`,mg+5,y+7.8);
-    doc.text((tot?tot+' € + IVA':'— € + IVA'),mg+cw-3,y+7.8,{align:'right'});
-    y+=17;
+    // barra total
+    chk(12);
+    doc.setFillColor(...azulM);
+    doc.rect(mg, y, cw, 12, 'F');
+    doc.setTextColor(255,255,255);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(10);
+    doc.text('TOTAL '+san(tit), mg+5, y+8.5);
+    doc.text((tot?tot+' EUR + IVA':'- + IVA'), mg+cw-3, y+8.5, {align:'right'});
+    y+=18;
   });
 
-  // ── PIE ──
-  chk(14);
-  doc.setDrawColor(...C.grisL);doc.setLineWidth(0.4);
+  // PIE
+  chk(12);
+  doc.setDrawColor(...grisL);doc.setLineWidth(0.4);
   doc.line(mg,y,mg+cw,y);y+=5;
-  doc.setTextColor(...C.grisT);doc.setFont('helvetica','normal');doc.setFontSize(7.5);
-  const pie='Validez del presupuesto: 30 días desde la fecha de emisión. Precios sujetos a variación en caso de modificación del alcance de los trabajos.';
-  doc.splitTextToSize(pie,cw).forEach(l=>{doc.text(l,W/2,y,{align:'center'});y+=4;});
+  doc.setTextColor(...grisT);
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(8);
+  const pie='Validez del presupuesto: 30 dias desde la fecha de emision. Precios sujetos a variacion en caso de modificacion del alcance de los trabajos.';
+  doc.splitTextToSize(pie,cw).forEach(l=>{doc.text(l,W/2,y,{align:'center'});y+=4.5;});
 
   // guardar historial
   const entrada={id:Date.now(),fecha:fe,ubicacion:ub,trabajos:trabajos.map(t=>({titulo:t.titulo,total:t.total,filas:[...t.filas]}))};
@@ -568,7 +589,11 @@ function genPDF(){
 
   const fn=`Presupuesto_${ub.replace(/[^a-zA-Z0-9]/g,'_').substring(0,25)}_${fv||'hoy'}.pdf`;
   doc.save(fn);
-  toast('✅ PDF descargado correctamente');
+  toast('PDF descargado correctamente');
+  } catch(err){
+    toast('Error al generar PDF');
+    console.error('PDF error:',err);
+  }
 }
 
 // ─── HISTORIAL ───
